@@ -56,8 +56,6 @@ jobs:
         run: bash scripts/test-public-security.sh
       - name: Test independent environment policy verification
         run: python3 -m unittest discover -s tests -p 'test_closed_environment.py'
-      - name: Verify the live closed-build review and branch policy
-        run: python3 scripts/check-closed-environment.py
       - name: Test Actions policy drift detection
         run: python3 -m unittest discover -s tests -p 'test_check_actions_policies.py'
       - name: Check Actions policies match workflow triggers
@@ -68,6 +66,8 @@ jobs:
       - name: Report unavailable Actions policy comparison
         if: env.ACTIONS_POLICY_TOKEN == ''
         run: echo '::warning::ACTIONS_POLICY_TOKEN is not configured; Actions policy drift was not verified.'
+      - name: Verify the live closed-build review and branch policy
+        run: python3 scripts/check-closed-environment.py
       - name: Analyze all Terraform source
         if: (steps.scope.outputs.run != 'false' || steps.scope.outputs.reason != 'documentation-only')
         run: tflint --config="$PWD/.tflint.hcl" --recursive
