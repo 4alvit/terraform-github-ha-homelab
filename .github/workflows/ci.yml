@@ -14,6 +14,8 @@ jobs:
     name: Terraform validation
     runs-on: ${{ fromJSON((vars.CI_RUNNER_MODE == 'self-hosted' || vars.CI_RUNNER_MODE == 'k3s') && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name) && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))) && (vars.CI_RUNNER_LABELS || '[]') || '["ubuntu-latest"]') }}
     timeout-minutes: 60
+    env:
+      ACTIONS_POLICY_TOKEN: ${{ secrets.ACTIONS_POLICY_TOKEN }}
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
@@ -54,6 +56,16 @@ jobs:
         run: bash scripts/test-public-security.sh
       - name: Test independent environment policy verification
         run: python3 -m unittest discover -s tests -p 'test_closed_environment.py'
+      - name: Test Actions policy drift detection
+        run: python3 -m unittest discover -s tests -p 'test_check_actions_policies.py'
+      - name: Check Actions policies match workflow triggers
+        if: env.ACTIONS_POLICY_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ env.ACTIONS_POLICY_TOKEN }}
+        run: python3 scripts/check_actions_policies.py --owner ha-homelab
+      - name: Report unavailable Actions policy comparison
+        if: env.ACTIONS_POLICY_TOKEN == ''
+        run: echo '::warning::ACTIONS_POLICY_TOKEN is not configured; Actions policy drift was not verified.'
       - name: Verify the live closed-build review and branch policy
         run: python3 scripts/check-closed-environment.py
       - name: Analyze all Terraform source
