@@ -35,7 +35,7 @@ jobs:
       (github.event_name != 'pull_request' && github.event_name != 'pull_request_review') ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
        contains(fromJSON('["4alvit","californiantiramisu","renovate[bot]"]'), github.event.pull_request.user.login))
-    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/auto-merge.yml@07545885900bbf964a1e059cd8e8082f395cd146 # main
+    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/auto-merge.yml@f482ec0d39807db73de4b3913b3ccc5f855f47d3 # main
     with:
       pr-author: 4alvit,californiantiramisu,renovate[bot]
       merge-method: squash
