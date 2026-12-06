@@ -322,6 +322,33 @@ report-response history, release-note applicability, full static-analysis scope
 and all remaining mandatory criteria need individual verification. A repository
 is not certified because its managed applications are certified or vice versa.
 
+## Accepted Scorecard findings
+
+Two OpenSSF Scorecard code-scanning findings on `ha-homelab/ha-desloc` describe
+this documented policy, not configuration drift. Both are dismissed as
+`won't fix` with a comment naming this section; no repository setting is relaxed
+to make them disappear.
+
+`Branch-Protection` (score 4) reports that the rules still allow an
+authoritative bypass, require no native approvers, do not require code-owner
+review and do not approve the last push. The `Protect main` ruleset keeps the
+organization-owner emergency bypass, and the DESLOC quota policy above disables
+`required_approving_review_count` and `require_last_push_approval` together with
+the required `Review policy` check, because native counters cannot express the
+CodeRabbit rate-limit exception. Code-owner review stays off because the sole
+maintainer authors these pull requests, so enabling it would block them. Pull
+requests, resolved review threads, deletion and force-push protection and the
+strict `CI gate` plus `Review policy` checks remain enforced.
+
+`Code-Review` (score 9) reports one unapproved changeset among the last 30. That
+changeset is a single owner direct push (`1d2776bb`, 2026-11-29) made through the
+same owner bypass; it has no pull request to review and leaves Scorecard's window
+as later commits accumulate. Merged pull requests still carry a current
+independent approval through the review policy.
+
+Reassess both findings when the owner bypass or the quota review policy is
+removed, or when a second reviewer is available to own code review.
+
 ## Public Home Assistant CI approval
 
 `github_workflow_repository_permissions.home_assistant_public` allows GitHub
