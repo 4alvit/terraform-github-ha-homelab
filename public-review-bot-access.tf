@@ -13,6 +13,11 @@ locals {
   ])
 }
 
+# Prerequisite: the organization secret must use `selected` visibility.
+# While it is visible to all repositories GitHub lists no memberships and
+# rejects new ones with HTTP 409, so these resources cannot be read or applied.
+# Run scripts/check-bot-pat-visibility.sh before planning them; see
+# docs/review-bot-access.md for the current state and the owner decision needed.
 resource "github_actions_organization_secret_repository" "public_review_bot_access" {
   for_each      = local.public_review_bot_access_repositories
   secret_name   = "BOT_PAT"
