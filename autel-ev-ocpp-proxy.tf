@@ -9,8 +9,9 @@ resource "github_workflow_repository_permissions" "autel_ev_ocpp_proxy" {
 }
 
 # Review and history protection apply from the first pull request. The project's
-# own CI check is added to this ruleset only after its workflow publishes it, so
-# no merge is blocked by a required check that the repository cannot produce.
+# workflow published its aggregating `CI gate` job (run 47961880323), so that
+# check is required here now; a check name the repository cannot produce would
+# block every merge.
 resource "github_repository_ruleset" "autel_ev_ocpp_proxy" {
   name        = "Protect main"
   repository  = github_repository.repositories["autel-ev-ocpp-proxy"].name
@@ -40,6 +41,13 @@ resource "github_repository_ruleset" "autel_ev_ocpp_proxy" {
       dismiss_stale_reviews_on_push     = true
       require_last_push_approval        = true
       required_review_thread_resolution = true
+    }
+    required_status_checks {
+      strict_required_status_checks_policy = true
+      required_check {
+        context        = "CI gate"
+        integration_id = 15368
+      }
     }
   }
 

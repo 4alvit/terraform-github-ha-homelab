@@ -94,7 +94,8 @@ public versions while retaining deployment, geometry and device bindings private
   deployment guides, an OCPP endpoint setting and a bounded self-test. Household
   CSMS endpoints, charger identifiers, credentials and deployment state remain
   outside this repository; the default branch requires one current independent
-  approval and immutable version tags, with the owner bypass only.
+  approval, up-to-date branches and the GitHub Actions `CI gate`, with immutable
+  version tags and the owner bypass only.
 
 - `ha-homelab/ha-jbd-bms-card` — public Lovelace card for JBD battery telemetry
   and individual cell voltages. It uses Home Assistant entities and works without

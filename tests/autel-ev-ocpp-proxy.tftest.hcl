@@ -31,6 +31,11 @@ run "autel_ev_ocpp_proxy_is_public_and_reviewed" {
       one(one(github_repository_ruleset.autel_ev_ocpp_proxy.rules).pull_request).required_review_thread_resolution &&
       one(github_repository_ruleset.autel_ev_ocpp_proxy.rules).deletion &&
       one(github_repository_ruleset.autel_ev_ocpp_proxy.rules).non_fast_forward &&
+      one(one(github_repository_ruleset.autel_ev_ocpp_proxy.rules).required_status_checks).strict_required_status_checks_policy &&
+      [
+        for check in one(github_repository_ruleset.autel_ev_ocpp_proxy.rules).required_status_checks[0].required_check :
+        check.context if check.context == "CI gate" && check.integration_id == 15368
+      ] == ["CI gate"] &&
       length([
         for actor in github_repository_ruleset.autel_ev_ocpp_proxy.bypass_actors :
         actor if actor.actor_type == local.owner_emergency_merge_actor.actor_type
@@ -38,6 +43,6 @@ run "autel_ev_ocpp_proxy_is_public_and_reviewed" {
       one(github_repository_ruleset.autel_ev_ocpp_proxy_tags.rules).update &&
       one(github_repository_ruleset.autel_ev_ocpp_proxy_tags.rules).deletion
     )
-    error_message = "The default branch requires a current independent review, history protection and immutable version tags, with only the documented owner bypass."
+    error_message = "The default branch requires a current independent review, the GitHub Actions CI gate, history protection and immutable version tags, with only the documented owner bypass."
   }
 }
