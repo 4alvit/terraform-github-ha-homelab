@@ -133,6 +133,14 @@ locals {
       allow_auto_merge       = true
       topics                 = ["battery", "bms", "esphome", "hacs", "home-assistant", "jbd", "lovelace-custom-card", "mqtt"]
     }
+    autel-ev-ocpp-proxy = {
+      description            = "OCPP 1.6-J proxy that keeps an Autel MaxiCharger on its vendor CSMS while mirroring every session to Home Assistant, with Docker, systemd, Raspberry Pi and k3s deployment guides"
+      visibility             = "public"
+      has_issues             = true
+      enable_secret_scanning = true
+      allow_auto_merge       = true
+      topics                 = ["ocpp", "autel", "ev-charging", "home-assistant", "python", "k3s", "docker"]
+    }
     automations = {
       description = "Home Assistant automations: documented behavior, stable identities, and validated YAML"
       visibility  = "private"

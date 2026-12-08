@@ -88,6 +88,14 @@ public versions while retaining deployment, geometry and device bindings private
   fresh public history. Firmware, device configuration, credentials, recordings
   and household inventory remain private. See the [two-stage provisioning
   procedure](docs/techo5-dot-provisioning.md).
+- `ha-homelab/autel-ev-ocpp-proxy` — public OCPP 1.6-J proxy that keeps an
+  Autel MaxiCharger attached to its vendor CSMS while mirroring every frame to
+  Home Assistant, with Docker, systemd, Raspberry Pi, plain-host and k3s
+  deployment guides, an OCPP endpoint setting and a bounded self-test. Household
+  CSMS endpoints, charger identifiers, credentials and deployment state remain
+  outside this repository; the default branch requires one current independent
+  approval and immutable version tags, with the owner bypass only.
+
 - `ha-homelab/ha-jbd-bms-card` — public Lovelace card for JBD battery telemetry
   and individual cell voltages. It uses Home Assistant entities and works without
   Victron or Cerbo. Firmware, household entity mappings and credentials stay in
