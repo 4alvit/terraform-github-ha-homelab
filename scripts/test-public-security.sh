@@ -25,6 +25,8 @@ cp tests/techo5-dot.tftest.hcl "$temporary/tests/"
 cp tests/public-release-reviewers.tftest.hcl "$temporary/tests/"
 cp jbd-bms-card.tf "$temporary/"
 cp tests/jbd-bms-card.tftest.hcl "$temporary/tests/"
+cp autel-ev-ocpp-proxy.tf "$temporary/"
+cp tests/autel-ev-ocpp-proxy.tftest.hcl "$temporary/tests/"
 if [[ -f .terraform.lock.hcl ]]; then
   cp .terraform.lock.hcl "$temporary/"
 fi
