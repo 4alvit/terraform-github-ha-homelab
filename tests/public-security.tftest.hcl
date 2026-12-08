@@ -959,18 +959,19 @@ run "permanent_branch_bypass_is_limited_to_the_owner" {
   }
 }
 
-run "desloc_wiki_homepages_preserve_published_routes" {
+run "published_homepages_preserve_routes_and_stay_explicit" {
   command = plan
   assert {
     condition = (
       github_repository.repositories["ha-desloc"].homepage_url == "https://ha-homelab.github.io/ha-desloc/" &&
       github_repository.repositories["ha-desloc-card"].homepage_url == "https://ha-homelab.github.io/ha-desloc/#dashboard" &&
+      github_repository.repositories["ha-radio-hub"].homepage_url == "https://ha-homelab.github.io/ha-radio-hub/" &&
       alltrue([
         for name, repository in github_repository.repositories :
         repository.homepage_url == null || repository.homepage_url == ""
-        if !contains(["ha-desloc", "ha-desloc-card"], name)
+        if !contains(["ha-desloc", "ha-desloc-card", "ha-radio-hub"], name)
       ])
     )
-    error_message = "Preserve the two published DESLOC wiki routes without assigning homepages to other repositories."
+    error_message = "Keep the published Pages and DESLOC wiki routes as the only explicit homepages; no other repository gets one."
   }
 }
