@@ -275,6 +275,14 @@ and verify the live public visibility and protections.
 
 ## Activate the public adapter reviewer
 
+The per-repository `BOT_PAT` memberships managed here require the organization
+secret to use `selected` visibility. On 8 December 2026 it was organization-wide
+(`all`), which makes every membership unreadable and new ones impossible (HTTP 409);
+`scripts/check-bot-pat-visibility.sh` reports that state and the removed import blocks
+no longer try to adopt memberships that cannot exist. Restore the reviewed selected
+list before applying membership changes; see
+[review bot access](docs/review-bot-access.md#current-access-model-8-december-2026).
+
 Creating a `github_repository_collaborator` can leave a pending invitation. Until
 the bot accepts it, GitHub may let it post a review as a public reader without
 counting that review toward branch protection. After the public adapter or RuView reviewer resources have been applied, run the metadata-only workflow from `main`:

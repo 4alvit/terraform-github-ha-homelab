@@ -40,3 +40,38 @@ the target's inherited secret-name metadata without retrieving its value.
 Preserve all other memberships. Removing one of these singleton resources in a
 future approved plan removes that repository's access; it does not delete the
 organization secret or the repository's collaborator.
+
+## Current access model (8 December 2026)
+
+The organization secret currently has **`all` visibility**, not the `selected`
+model this page describes. Read back on 8 December 2026:
+
+```sh
+gh api /orgs/ha-homelab/actions/secrets --jq '.secrets[] | {name, visibility}'
+# {"name":"BOT_PAT","visibility":"all"}
+gh api /orgs/ha-homelab/actions/secrets/BOT_PAT/repositories --jq .total_count
+# 0
+gh api -X PUT /orgs/ha-homelab/actions/secrets/BOT_PAT/repositories/1435910030 -i
+# HTTP/2.0 409 Conflict
+```
+
+Consequences for this configuration:
+
+- a `github_actions_organization_secret_repository` membership cannot be read
+  (GitHub lists no memberships for an `all` secret) and cannot be created
+  (HTTP 409), so the resources in `public-review-bot-access.tf` and the other
+  per-repository `BOT_PAT` memberships describe an access state that no longer
+  exists;
+- the import blocks that adopted the Home Studio and JBD memberships were
+  removed because they cannot succeed against `all` visibility;
+- **no access was changed** by that removal. The secret is still readable by
+  every repository in the organization, which is wider than the documented
+  intent, and the previous selected-repository list is not recoverable through
+  the API while `all` is in effect.
+
+Restoring the documented policy is an owner decision, not a routine drift fix:
+set the secret back to `selected` visibility with the reviewed repository list
+(the last reviewed plan recorded 26 entries; recover them from that plan, a
+backup or the audit log), then plan and apply the membership resources again.
+Until then, run `scripts/check-bot-pat-visibility.sh` before any plan that
+touches these resources; it fails while the secret is organization-wide.
