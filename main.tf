@@ -143,14 +143,18 @@ locals {
       topics                 = ["ocpp", "autel", "ev-charging", "home-assistant", "python", "k3s", "docker"]
     }
     automations = {
-      description = "Home Assistant automations: documented behavior, stable identities, and validated YAML"
-      visibility  = "private"
-      topics      = ["home-assistant", "home-automation", "yaml"]
+      description            = "Home Assistant automations: documented behavior, stable identities, and validated YAML"
+      visibility             = "public"
+      has_issues             = true
+      enable_secret_scanning = true
+      topics                 = ["home-assistant", "home-automation", "yaml"]
     }
     scripts = {
-      description = "Reusable Home Assistant scripts with documented inputs and validated YAML"
-      visibility  = "private"
-      topics      = ["home-assistant", "home-automation", "yaml"]
+      description            = "Reusable Home Assistant scripts with documented inputs and validated YAML"
+      visibility             = "public"
+      has_issues             = true
+      enable_secret_scanning = true
+      topics                 = ["home-assistant", "home-automation", "yaml"]
     }
     home-assistant = {
       name        = "home-assistant-private"

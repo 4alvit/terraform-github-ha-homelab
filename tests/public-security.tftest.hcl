@@ -629,10 +629,9 @@ run "profile_requires_review_without_a_synthetic_ci_gate_or_private_changes" {
       length(one(github_repository_ruleset.profile.rules).required_status_checks) == 0 &&
       one(github_repository_ruleset.profile.rules).deletion &&
       one(github_repository_ruleset.profile.rules).non_fast_forward &&
-      length(github_repository.repositories[".github"].security_and_analysis) == 0 &&
-      length(github_repository.repositories["automations"].security_and_analysis) == 0
+      length(github_repository.repositories[".github"].security_and_analysis) == 0
     )
-    error_message = "The public profile must require one current review with only the owner bypass, without inventing a CI gate or changing private-repository security settings."
+    error_message = "The public profile must require one current review with only the owner bypass, without inventing a CI gate or changing its own security settings."
   }
 }
 
@@ -694,11 +693,26 @@ run "home_assistant_predecessor_keeps_private_identity" {
     condition = (
       github_repository.repositories["home-assistant"].name == "home-assistant-private" &&
       github_repository.repositories["home-assistant"].visibility == "private" &&
-      length(github_repository.repositories["home-assistant"].security_and_analysis) == 0 &&
-      github_repository.repositories["automations"].visibility == "private" &&
-      github_repository.repositories["scripts"].visibility == "private"
+      length(github_repository.repositories["home-assistant"].security_and_analysis) == 0
     )
-    error_message = "The old repository and component histories must remain private at their existing resource addresses."
+    error_message = "The old repository history must remain private at its existing resource address."
+  }
+}
+
+run "published_component_repositories_are_public_with_secret_protection" {
+  command = plan
+  assert {
+    condition = (
+      github_repository.repositories["automations"].visibility == "public" &&
+      github_repository.repositories["scripts"].visibility == "public" &&
+      one(one(github_repository.repositories["automations"].security_and_analysis).secret_scanning).status == "enabled" &&
+      one(one(github_repository.repositories["automations"].security_and_analysis).secret_scanning_push_protection).status == "enabled" &&
+      one(one(github_repository.repositories["scripts"].security_and_analysis).secret_scanning).status == "enabled" &&
+      one(one(github_repository.repositories["scripts"].security_and_analysis).secret_scanning_push_protection).status == "enabled" &&
+      github_repository.repositories["automations"].has_issues &&
+      github_repository.repositories["scripts"].has_issues
+    )
+    error_message = "The published automations and scripts repositories must stay public with secret protection and their issue trackers."
   }
 }
 
