@@ -3,8 +3,9 @@
 The public configuration starts a new Git history with a reviewed file snapshot.
 The previous repository keeps its private visibility, repository ID, branches,
 pull requests and workflow records under `home-assistant-private`. The old
-`automations` and `scripts` repositories also remain private; their reviewed
-current files are bundled into the new public configuration as normal folders.
+`automations` and `scripts` repositories are published in place and keep their
+own histories; their reviewed current files are also bundled into the new public
+configuration as normal folders.
 
 ## Preserve the old repository identity
 
