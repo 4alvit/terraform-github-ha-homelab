@@ -372,7 +372,7 @@ run "desloc_quota_policy_requires_both_trusted_checks_with_owner_exception" {
       toset(one(one(github_repository_ruleset.desloc.rules).pull_request).allowed_merge_methods) == toset(["squash"]) &&
       one(one(github_repository_ruleset.desloc.rules).required_status_checks).strict_required_status_checks_policy &&
       length(one(one(github_repository_ruleset.desloc.rules).required_status_checks).required_check) == 2 &&
-      toset([for check in one(one(github_repository_ruleset.desloc.rules).required_status_checks).required_check : check.context]) == toset(["CI gate", "Review policy"]) &&
+      toset([for check in one(one(github_repository_ruleset.desloc.rules).required_status_checks).required_check : check.context]) == toset(["CI gate", "review-policy / Evaluate review policy"]) &&
       alltrue([
         for check in one(one(github_repository_ruleset.desloc.rules).required_status_checks).required_check :
         check.integration_id == 15368
@@ -412,7 +412,7 @@ run "desloc_quota_policy_does_not_change_other_review_policies" {
         one(one(policy.rules).pull_request).required_review_thread_resolution &&
         alltrue([
           for checks in one(policy.rules).required_status_checks :
-          alltrue([for check in checks.required_check : check.context != "Review policy"])
+          alltrue([for check in checks.required_check : check.context != "review-policy / Evaluate review policy"])
         ])
       )
     ])

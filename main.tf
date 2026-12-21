@@ -463,7 +463,10 @@ resource "github_repository_ruleset" "desloc" {
         dynamic "required_check" {
           for_each = local.desloc_quota_review_policy_active ? [true] : []
           content {
-            context        = "Review policy"
+            # The evaluator is a job inside the `review-policy` workflow, so its
+            # check is named `review-policy / Evaluate review policy`; requiring
+            # the old job name asked for a context nothing produces.
+            context        = "review-policy / Evaluate review policy"
             integration_id = 15368
           }
         }
