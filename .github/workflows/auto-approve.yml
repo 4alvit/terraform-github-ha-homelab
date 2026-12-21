@@ -19,7 +19,7 @@ jobs:
       ((github.event.pull_request.user.login == '4alvit' && contains(github.event.pull_request.labels.*.name, 'auto-approve')) ||
        contains(fromJSON('["californiantiramisu","renovate[bot]"]'), github.event.pull_request.user.login)) &&
       !github.event.pull_request.draft
-    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/auto-approve-reusable.yml@e85d150a3c4fea8c1767a56246eacae02ef53baf # main
+    uses: victron-venus/venus-os-ci-toolkit/.github/workflows/auto-approve-reusable.yml@9b25982f1a5ce8f9e99efa08d28ac5f276a47036 # main
     with:
       authors: '["4alvit","californiantiramisu","renovate[bot]"]'
     secrets:
