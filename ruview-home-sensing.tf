@@ -126,10 +126,14 @@ resource "github_repository_ruleset" "ruview_home_sensing" {
         context        = "Public CI gate"
         integration_id = 15368
       }
-      # A successful SARIF upload does not mean its security findings passed.
+      # A successful SARIF upload does not mean its security findings passed. The
+      # analysis is a job inside this repository's `security` caller, so GitHub
+      # names the check `security / CodeQL Analysis` and reports it from Actions;
+      # the bare `CodeQL` context belongs to code scanning's own app (57789), and
+      # this repository has no default setup, so nothing produced it.
       required_check {
-        context        = "CodeQL"
-        integration_id = 57789
+        context        = "security / CodeQL Analysis"
+        integration_id = 15368
       }
     }
   }
