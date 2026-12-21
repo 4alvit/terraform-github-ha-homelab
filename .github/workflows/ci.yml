@@ -67,6 +67,8 @@ jobs:
         if: env.ACTIONS_POLICY_TOKEN == ''
         run: echo '::warning::ACTIONS_POLICY_TOKEN is not configured; Actions policy drift was not verified.'
       - name: Verify the live closed-build review and branch policy
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/check-closed-environment.py
       - name: Analyze all Terraform source
         if: (steps.scope.outputs.run != 'false' || steps.scope.outputs.reason != 'documentation-only')
