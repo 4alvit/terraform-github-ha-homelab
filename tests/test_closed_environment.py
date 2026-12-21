@@ -69,5 +69,23 @@ class ClosedEnvironmentTests(unittest.TestCase):
                 checker.read_public_metadata()
 
 
+    def test_throttled_anonymous_read_is_repeated_with_the_job_token(self):
+        # A hosted runner pool shares its egress addresses, so the anonymous
+        # hourly budget can already be spent: that is a refusal to read, not a
+        # policy finding, and the same public document is read with the token.
+        requests = []
+        def read(request, timeout):
+            requests.append(request)
+            if request.get_header("Authorization") is None:
+                raise checker.urllib.error.HTTPError(
+                    request.full_url, 403, "rate limit exceeded", {}, None)
+            return io.BytesIO(json.dumps(self.environment).encode())
+        with patch.object(checker.urllib.request, "urlopen", side_effect=read), \
+                patch.dict(checker.os.environ, {"GH_TOKEN": "job-token"}, clear=False):
+            self.assertEqual(checker.read_public_metadata(), self.environment)
+        self.assertIsNone(requests[0].get_header("Authorization"))
+        self.assertEqual(requests[1].get_header("Authorization"), "Bearer job-token")
+
+
 if __name__ == "__main__":
     unittest.main()
