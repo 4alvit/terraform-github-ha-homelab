@@ -3,13 +3,26 @@
 
 import json
 import sys
+import time
+import urllib.error
 import urllib.request
 
 BASE_URL = "https://api.github.com/repos/ha-homelab/home-studio/environments/closed-build"
 MAX_BYTES = 65536
+READ_ATTEMPTS = 5
+RETRY_SECONDS = 5
+# An edge answer is a statement about the read, never about the policy.
+RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 
-def read_public_metadata(suffix=""):
+def answer(error):
+    """Name what the API answered, so a red run is diagnosable from its own log."""
+    if isinstance(error, urllib.error.HTTPError):
+        return "HTTP %s %s" % (error.code, error.reason)
+    return str(getattr(error, "reason", error) or error)
+
+
+def read_metadata_once(suffix):
     request = urllib.request.Request(BASE_URL + suffix, headers={
         "Accept": "application/vnd.github+json", "User-Agent": "closed-build-policy-check"})
     # Anonymous GETs need no token and never access environment secret endpoints.
@@ -18,6 +31,25 @@ def read_public_metadata(suffix=""):
     if len(raw) > MAX_BYTES:
         raise ValueError("Public environment metadata exceeds its bound")
     return json.loads(raw)
+
+
+def read_public_metadata(suffix=""):
+    attempt = 0
+    while True:
+        attempt += 1
+        try:
+            return read_metadata_once(suffix)
+        except urllib.error.HTTPError as error:
+            if error.code not in RETRYABLE_STATUSES:
+                raise
+            last = error
+        except urllib.error.URLError as error:
+            last = error
+        if attempt >= READ_ATTEMPTS:
+            raise last
+        print("read %s answered %s; retrying in %ss (%d/%d)"
+              % (suffix or "/", answer(last), RETRY_SECONDS, attempt, READ_ATTEMPTS))
+        time.sleep(RETRY_SECONDS)
 
 
 def validate_policy(environment, branches):
@@ -45,8 +77,18 @@ def validate_policy(environment, branches):
 def main():
     try:
         validate_policy(read_public_metadata(), read_public_metadata("/deployment-branch-policies"))
-    except Exception:
-        sys.exit("Closed-build live policy verification failed; inspect public environment metadata.")
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            sys.exit("Closed-build live policy verification failed: the public environment or its branch "
+                     "policies are gone (HTTP 404).")
+        sys.exit("Closed-build live policy unreadable: %s. The read failed; the policy was not compared."
+                 % answer(error))
+    except urllib.error.URLError as error:
+        sys.exit("Closed-build live policy unreadable: %s. The read failed; the policy was not compared."
+                 % answer(error))
+    except ValueError as error:
+        sys.exit("Closed-build live policy verification failed: %s; inspect public environment metadata."
+                 % error)
     print("Closed-build live reviewer and main-only policy verified.")
 
 
