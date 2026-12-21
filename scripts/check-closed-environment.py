@@ -2,6 +2,7 @@
 """Check the public closed-build policy independently of cached provider state."""
 
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -13,6 +14,9 @@ READ_ATTEMPTS = 5
 RETRY_SECONDS = 5
 # An edge answer is a statement about the read, never about the policy.
 RETRYABLE_STATUSES = frozenset({429, 500, 502, 503, 504})
+# The anonymous budget is per egress address, and a hosted runner pool shares
+# its addresses with everything else leaving from them.
+RATE_LIMIT_STATUSES = frozenset({403, 429})
 
 
 def answer(error):
@@ -22,10 +26,13 @@ def answer(error):
     return str(getattr(error, "reason", error) or error)
 
 
-def read_metadata_once(suffix):
-    request = urllib.request.Request(BASE_URL + suffix, headers={
-        "Accept": "application/vnd.github+json", "User-Agent": "closed-build-policy-check"})
-    # Anonymous GETs need no token and never access environment secret endpoints.
+def read_metadata_once(suffix, token=None):
+    headers = {"Accept": "application/vnd.github+json",
+               "User-Agent": "closed-build-policy-check"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    request = urllib.request.Request(BASE_URL + suffix, headers=headers)
+    # The first read is anonymous: no token, and never an environment secret endpoint.
     with urllib.request.urlopen(request, timeout=20) as response:
         raw = response.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
@@ -33,12 +40,12 @@ def read_metadata_once(suffix):
     return json.loads(raw)
 
 
-def read_public_metadata(suffix=""):
+def read_with_retry(suffix, token=None):
     attempt = 0
     while True:
         attempt += 1
         try:
-            return read_metadata_once(suffix)
+            return read_metadata_once(suffix, token)
         except urllib.error.HTTPError as error:
             if error.code not in RETRYABLE_STATUSES:
                 raise
@@ -50,6 +57,26 @@ def read_public_metadata(suffix=""):
         print("read %s answered %s; retrying in %ss (%d/%d)"
               % (suffix or "/", answer(last), RETRY_SECONDS, attempt, READ_ATTEMPTS))
         time.sleep(RETRY_SECONDS)
+
+
+def read_public_metadata(suffix=""):
+    """Read the public metadata, anonymously first.
+
+    The posture this check proves is the one an anonymous reader sees, so the
+    first read carries no credential. A shared runner's egress address can have
+    spent the anonymous hourly budget, which reads as a refusal rather than as a
+    finding, so a throttled read is repeated once with the job's token: the same
+    public document, read within a budget that belongs to this job.
+    """
+    try:
+        return read_with_retry(suffix)
+    except urllib.error.HTTPError as error:
+        token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+        if error.code not in RATE_LIMIT_STATUSES or not token:
+            raise
+        print("anonymous read %s answered %s; rereading it with the job token"
+              % (suffix or "/", answer(error)))
+        return read_with_retry(suffix, token)
 
 
 def validate_policy(environment, branches):
